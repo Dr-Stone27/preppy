@@ -1,0 +1,15 @@
+{
+  "_about": "One cooking change per dish that takes calories off without changing what the dish is. 'change' scales the named ingredients; the saving shown is worked out by the calorie estimate, so it stays right if the recipe changes.",
+  "party-jollof-rice-chicken": { "tip": "Use 75 ml of oil instead of 150 ml. Fry the base on medium heat with the lid half on so it doesn't catch.", "change": [["oil", 0.5]] },
+  "nigerian-fried-rice-chicken": { "tip": "Use 500 g of rice instead of 750 g and add another 250 g of mixed vegetables. Same pan, more colour.", "change": [["rice", 0.667], ["mixed vegetables", 1.625]] },
+  "efo-riro-beef": { "tip": "Use 60 ml of palm oil instead of 120 ml. The pepper and iru carry most of the flavour.", "change": [["palm oil", 0.5]] },
+  "egusi-soup-beef": { "tip": "Use 75 ml of palm oil instead of 150 ml, and lift off any oil that pools on top before serving.", "change": [["palm oil", 0.5]] },
+  "ayamase-ofada-stew": { "tip": "Bleach 100 ml of palm oil instead of 200 ml. You still get the smoky taste; the stew is just less oily.", "change": [["palm oil", 0.5]] },
+  "nigerian-chicken-stew": { "tip": "Fry the base in 60 ml of oil instead of 150 ml, and skim off the oil that rises once it's done.", "change": [["oil", 0.4]] },
+  "asaro-yam-porridge": { "tip": "Use 40 ml of palm oil instead of 80 ml and stir in a big handful of spinach at the end.", "change": [["palm oil", 0.5]] },
+  "gizdodo": { "tip": "Fry the pepper sauce in 2 tablespoons of oil instead of 4. The plantain is already air fried.", "change": [["oil", 0.5]] },
+  "red-red-plantain": { "tip": "Use 50 ml of palm oil instead of 100 ml for the beans.", "change": [["palm oil", 0.5]] },
+  "spaghetti-jollof-minced-beef": { "tip": "Use 350 g of spaghetti instead of 500 g and add a handful of mixed vegetables to the sauce.", "change": [["spaghetti", 0.7]] },
+  "moi-moi": { "tip": "Use 50 ml of oil instead of 100 ml in the batter. It still sets and slices well.", "change": [["oil", 0.5]] },
+  "suya-jollof-rice-with-beef-suya-npq6": { "tip": "Fry the rice base in 2 tablespoons of oil instead of a quarter cup.", "change": [["oil", 0.5]] }
+}

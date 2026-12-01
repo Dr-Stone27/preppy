@@ -1,3 +1,4 @@
+import lighterTips from "@/data/lighter.json";
 import table from "@/data/nutrition.json";
 import { LOOSE, normUnit } from "@/domain/shop/amounts";
 import { pantryFor, pantryItems } from "@/domain/shop/pantry";
@@ -171,4 +172,27 @@ export function sideMacros(name: string): Side | null {
   const n = name.trim().toLowerCase();
   const key = Object.keys(SIDES).find((k) => k.toLowerCase() === n) ?? SIDE_ALIASES.find(([re]) => re.test(n))?.[1];
   return key ? SIDES[key] : null;
+}
+
+type Lighter = { tip: string; change: [string, number][] };
+const LIGHTER = lighterTips as unknown as Record<string, Lighter>;
+
+/**
+ * A way to make a library dish lighter and roughly how many calories a portion it saves, worked out by applying the
+ * change to the recipe and estimating both. Null when the dish has no tip or the saving is too small to mention.
+ */
+export function lighterTip(r: Recipe): { tip: string; saves: number } | null {
+  const l = LIGHTER[r.id];
+  if (!l) return null;
+  const changed = {
+    ...r,
+    ingredients: r.ingredients.map((i) => {
+      const hit = l.change.find(([w]) => i.name.toLowerCase().includes(w));
+      return hit && i.qty != null ? { ...i, qty: Number(i.qty) * hit[1] } : i;
+    }),
+  };
+  const before = estimateMacros(r)?.kcal;
+  const after = estimateMacros(changed)?.kcal;
+  const saves = before != null && after != null ? Math.round((before - after) / 10) * 10 : 0;
+  return saves >= 30 ? { tip: l.tip, saves } : null;
 }

@@ -184,3 +184,14 @@
     animation-duration: var(--dur-fade);
   }
 }
+
+.lighter {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-success-soft);
+}
+.lighter p {
+  margin: 0;
+}

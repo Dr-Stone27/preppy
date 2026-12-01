@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { macrosOf } from "@/domain/recipes/nutrition";
+import { lighterTip, macrosOf } from "@/domain/recipes/nutrition";
 import type { ReactNode } from "react";
 import { BowlIllustration } from "@/components/bowl/BowlIllustration";
 import { FoodRuleWarning } from "@/components/recipes/FoodRuleWarning";
@@ -19,6 +19,7 @@ export function RecipeView({ recipe: r, never, footer }: { recipe: Recipe; never
   // When the caller doesn't know this person's food rules (library pages are drawn on the server), the browser reads them.
   const warnings = ruleWarnings(r, never ?? []);
   const m = macrosOf(r);
+  const lighter = lighterTip(r);
   const macros = m ? ([["kcal", m.kcal, ""], ["Protein", m.protein, "g"], ["Carbs", m.carbs, "g"], ["Fat", m.fat, "g"]] as const).filter(([, v]) => v != null) : [];
   let host = "";
   let href = "";
@@ -83,6 +84,14 @@ export function RecipeView({ recipe: r, never, footer }: { recipe: Recipe; never
           <p className="t-label t-muted">
             Per portion{m?.estimated ? ` · ${WORKED_OUT}` : r.macrosSource ? ` · ${MACRO_SOURCE[r.macrosSource]}` : ""}
           </p>
+        </section>
+      )}
+
+      {lighter && (
+        <section className={styles.lighter} aria-label="Make it lighter">
+          <h2 className="t-h3">Make it lighter</h2>
+          <p className="t-small">{lighter.tip}</p>
+          <p className="t-label t-muted">About {lighter.saves} kcal less a portion.</p>
         </section>
       )}
 

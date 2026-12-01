@@ -1,6 +1,6 @@
 import table from "@/data/nutrition.json";
 import { LOOSE, normUnit } from "@/domain/shop/amounts";
-import { pantryItems, pantryMatch } from "@/domain/shop/pantry";
+import { pantryFor, pantryItems } from "@/domain/shop/pantry";
 import type { Ingredient, Macros, Recipe } from "./types";
 
 /**
@@ -44,16 +44,46 @@ const COOKED: [RegExp, Per100][] = [
 /** Bone and skin you don't eat, for cuts that are sold with them. */
 const EDIBLE: Record<string, number> = { "bone-in-goat-meat": 0.75, "chicken-wings": 0.7, "turkey-wings": 0.7 };
 
-/** The pantry item an ingredient is, by exact name first, then the longest pantry name inside it ("boneless chicken thighs"). */
+/**
+ * Close enough for counting calories but not the same thing on a shopping list, so only the estimate uses these:
+ * a pepper mix is mostly tatashe, a stock or broth is about as light as beef bone broth.
+ */
+const ROUGHLY: [RegExp, string][] = [
+  [/pepper (mix|base|blend)|fresh pepper|blended pepper|ata lilo|tatase/, "tatashe"],
+  [/\bstock\b|broth/, "beef-bone-broth"],
+];
+
+type Extra = Per100 & { names: string; each?: number; tin?: number };
+const EXTRA = Object.entries((table as unknown as { extra: Record<string, Extra> }).extra).map(([id, x]) => ({ id, re: new RegExp(x.names, "i"), ...x }));
+
+/** Pantry names as whole words, longest first, for "boneless chicken thighs" → chicken thighs. */
 const NAMES = pantryItems()
   .map((p) => ({ id: p.id, words: p.name.toLowerCase().replace(/\s*\([^)]*\)/g, "") }))
   .sort((a, b) => b.words.length - a.words.length);
+const phrase = (n: string, w: string) => new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?($|[^a-z])`).test(n);
+
+/**
+ * The food an ingredient is: an alias, the exact pantry name, an everyday food that isn't a pantry item, or a pantry
+ * name inside it. Among pantry names inside it, one that holds the last word wins, since that's the thing itself:
+ * "honey beans" is beans, not honey.
+ */
 function itemId(name: string): string | undefined {
-  const exact = pantryMatch(name)?.id;
-  if (exact) return exact;
-  const n = name.toLowerCase();
-  return NAMES.find((p) => n.includes(p.words) || n.includes(p.words.replace(/s$/, "")))?.id;
+  const n = name.toLowerCase().replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  const same = pantryFor(name)?.id;
+  if (same) return same;
+  const roughly = ROUGHLY.find(([re]) => re.test(n))?.[1];
+  if (roughly) return roughly;
+  const extra = EXTRA.find((x) => x.re.test(n))?.id;
+  if (extra) return extra;
+  const last = n.split(" ").at(-1)?.replace(/s$/, "") ?? "";
+  const hits = NAMES.filter((p) => phrase(n, p.words) || phrase(n, p.words.replace(/s$/, "")));
+  return (hits.find((p) => p.words.includes(last)) ?? hits[0])?.id;
 }
+const per100 = (id: string | undefined): Per100 | undefined => (id ? (PER100[id] ?? EXTRA.find((x) => x.id === id)) : undefined);
+const eachOf = (id: string | undefined) => (id ? (EACH[id] ?? EXTRA.find((x) => x.id === id)?.each) : undefined);
+/** A tin: a small tin of tomato paste is 70 g, a tin of sardines 125 g, of corned beef 340 g, of evaporated milk 160 g. */
+const TIN: Record<string, number> = { "tomato-paste": 70, "evaporated-milk": 160, "sweetened-condensed-milk": 390 };
+const tinOf = (id: string | undefined) => (id ? (TIN[id] ?? EXTRA.find((x) => x.id === id)?.tin) : undefined);
 
 /** Grams of one ingredient line, or null when its amount can't be weighed. */
 export function gramsOf(i: Ingredient): number | null {
@@ -67,10 +97,11 @@ export function gramsOf(i: Ingredient): number | null {
     const n = i.name.toLowerCase();
     return q * ML[u] * (DENSITY.find(([re]) => re.test(n))?.[1] ?? 1);
   }
+  if (u === "can") return q * (tinOf(id) ?? UNIT_G.can);
   if (u && UNIT_G[u]) return q * UNIT_G[u];
-  // A count ("6 tatashe", "2 medium onions") or "pieces" of something.
-  const each = id ? EACH[id] : undefined;
-  return each ? q * each * (u === "piece" || !u ? 1 : 1) : null;
+  // A count ("6 tatashe", "2 medium onions", "2 packs indomie") or "pieces" of something.
+  const each = eachOf(id);
+  return each ? q * each : null;
 }
 
 export type Estimate = Macros & { estimated: true; /** Share of the recipe's weight that could be counted, 0–1. */ covered: number };
@@ -88,15 +119,16 @@ export function estimateMacros(r: Pick<Recipe, "ingredients" | "servings"> & { s
     let g = gramsOf(i);
     const id = itemId(i.name);
     const item = id ? pantryItems().find((p) => p.id === id) : undefined;
+    const main = (item && (item.group === "Protein" || item.group === "Carbs")) || (!item && EXTRA.some((x) => x.id === id && x.protein >= 10));
     // Meat, fish, beans, rice, yam and the like with no amount: the main part of the dish can't be counted, so give no number.
     if (g == null) {
-      if (item && (item.group === "Protein" || item.group === "Carbs")) return null;
+      if (main) return null;
       continue;
     }
     // Oil for deep frying: most of it stays in the pan. Count about 15% as absorbed.
     if (fried && /\boil\b/i.test(i.name) && g / portions > 35) g *= 0.15;
     const cooked = /cooked/i.test(i.unit ?? "") ? COOKED.find(([re]) => re.test(i.name.toLowerCase()))?.[1] : undefined;
-    const n = cooked ?? (id ? PER100[id] : undefined);
+    const n = cooked ?? per100(id);
     total += g;
     if (!n) continue;
     known += g;

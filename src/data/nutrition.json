@@ -1,5 +1,5 @@
 {
- "_about": "Calories, protein, fat and carbs per 100 g of the edible part, one row per pantry item. From USDA FoodData Central SR Legacy (April 2018, public domain, CC0) and the FAO/INFOODS Food Composition Table for Western Africa (2019, Vincent et al. 2020, Rome, FAO; free for non-commercial use with this citation, adaptations under the same licence). 'ref' is the source's food code. Spice blends without their own row use curry powder's figures; they're used in grams, so the effect is tiny. Chicken thighs use the skinless figure, since most meal-prep recipes mean skinless. When a recipe gives a cooked weight of rice or pasta, the cooked figures are used (USDA 168878 rice, 130 kcal; 169737 pasta, 158 kcal). 'sides' are one person's portion as eaten (grams given). Swallows have no ready row, so they're worked out from the dry flour at about 62% water once made; pounded yam is boiled yam.",
+ "_about": "Calories, protein, fat and carbs per 100 g of the edible part, one row per pantry item. From USDA FoodData Central SR Legacy (April 2018, public domain, CC0) and the FAO/INFOODS Food Composition Table for Western Africa (2019, Vincent et al. 2020, Rome, FAO; free for non-commercial use with this citation, adaptations under the same licence). 'ref' is the source's food code. Spice blends without their own row use curry powder's figures; they're used in grams, so the effect is tiny. Chicken thighs use the skinless figure, since most meal-prep recipes mean skinless. When a recipe gives a cooked weight of rice or pasta, the cooked figures are used (USDA 168878 rice, 130 kcal; 169737 pasta, 158 kcal). 'sides' are one person's portion as eaten (grams given). Swallows have no ready row, so they're worked out from the dry flour at about 62% water once made; pounded yam is boiled yam. 'extra' covers everyday foods that aren't pantry items (okra, ogbono, stockfish, dried fish, ponmo and so on) so saved recipes can be counted; ponmo and assorted meat use beef tripe as a stand-in, uziza uses pumpkin leaves.",
  "items": {
   "baking-powder": {
    "kcal": 53.0,
@@ -1427,6 +1427,181 @@
    "carbs": 19.6,
    "fat": 0.3,
    "basis": "USDA 170472 mixed vegetables, boiled"
+  }
+ },
+ "extra": {
+  "okra": {
+   "names": "okra|okro",
+   "kcal": 33,
+   "protein": 1.9,
+   "fat": 0.2,
+   "carbs": 7.5,
+   "src": "usda",
+   "ref": "169260",
+   "food": "Okra, raw",
+   "each": 12
+  },
+  "ogbono": {
+   "names": "ogbono|dika|bush mango",
+   "kcal": 650,
+   "protein": 7.6,
+   "fat": 62.6,
+   "carbs": 5.5,
+   "src": "wafct",
+   "ref": "06_008",
+   "food": "Dikanut, kernel, dried, raw"
+  },
+  "stockfish": {
+   "names": "stock ?fish|okporoko|dried cod",
+   "kcal": 290,
+   "protein": 62.8,
+   "fat": 2.4,
+   "carbs": 0.0,
+   "src": "usda",
+   "ref": "174190",
+   "food": "Fish, cod, Atlantic, dried and salted",
+   "each": 80
+  },
+  "dried-fish": {
+   "names": "(dried|smoked|dry) fish|eja kika|bonga",
+   "kcal": 316,
+   "protein": 60.4,
+   "fat": 8.2,
+   "carbs": 0.0,
+   "src": "wafct",
+   "ref": "09_053",
+   "food": "Fish, whole, dried",
+   "each": 60
+  },
+  "catfish": {
+   "names": "catfish|point and kill",
+   "kcal": 101,
+   "protein": 16.5,
+   "fat": 3.8,
+   "carbs": 0.0,
+   "src": "wafct",
+   "ref": "09_018",
+   "food": "Catfish, fillet, raw",
+   "each": 300
+  },
+  "mackerel": {
+   "names": "mackerel|titus|kote",
+   "kcal": 120,
+   "protein": 19.6,
+   "fat": 4.6,
+   "carbs": 0.0,
+   "src": "wafct",
+   "ref": "09_003",
+   "food": "Mackerel, fillet, raw",
+   "each": 250
+  },
+  "prawns": {
+   "names": "prawn|shrimp(?!.*dried)",
+   "kcal": 85,
+   "protein": 20.1,
+   "fat": 0.5,
+   "carbs": 0.0,
+   "src": "usda",
+   "ref": "175179",
+   "food": "Crustaceans, shrimp, raw",
+   "each": 15
+  },
+  "offal": {
+   "names": "ponmo|kpomo|cow ?skin|assorted|shaki|tripe|offal|roundabout",
+   "kcal": 85,
+   "protein": 12.1,
+   "fat": 3.7,
+   "carbs": 0.0,
+   "src": "usda",
+   "ref": "170599",
+   "food": "Beef, variety meats and by-products, tripe, raw (stand-in for ponmo and assorted meat)"
+  },
+  "snail": {
+   "names": "snail|igbin",
+   "kcal": 88,
+   "protein": 14.6,
+   "fat": 1.7,
+   "carbs": 3.6,
+   "src": "wafct",
+   "ref": "07_083",
+   "food": "Snail, raw",
+   "each": 30
+  },
+  "turkey": {
+   "names": "\\bturkey\\b(?!.*wing)",
+   "kcal": 144,
+   "protein": 21.6,
+   "fat": 5.6,
+   "carbs": 0.1,
+   "src": "usda",
+   "ref": "171081",
+   "food": "Turkey, whole, meat and skin, raw"
+  },
+  "chicken-whole": {
+   "names": "^(whole |fresh |hard |local |broiler )?chicken$|chicken (pieces|parts|drumsticks?|legs?|laps?)|whole chicken",
+   "kcal": 215,
+   "protein": 18.6,
+   "fat": 15.1,
+   "carbs": 0.0,
+   "src": "usda",
+   "ref": "171447",
+   "food": "Chicken, broilers or fryers, meat and skin, raw",
+   "each": 120
+  },
+  "sardines": {
+   "names": "sardine",
+   "kcal": 208,
+   "protein": 24.6,
+   "fat": 11.5,
+   "carbs": 0.0,
+   "src": "usda",
+   "ref": "175139",
+   "food": "Fish, sardine, Atlantic, canned in oil, drained solids with bone",
+   "each": 25,
+   "tin": 125
+  },
+  "corned-beef": {
+   "names": "corned beef",
+   "kcal": 250,
+   "protein": 27.1,
+   "fat": 14.9,
+   "carbs": 0.0,
+   "src": "usda",
+   "ref": "170602",
+   "food": "Beef, cured, corned beef, canned",
+   "tin": 340
+  },
+  "instant-noodles": {
+   "names": "indomie|instant noodle|noodles?.*instant|ramen|chikki|golden penny noodle",
+   "kcal": 440,
+   "protein": 10.2,
+   "fat": 17.6,
+   "carbs": 60.3,
+   "src": "usda",
+   "ref": "171177",
+   "food": "Soup, ramen noodle, any flavor, dry",
+   "each": 70
+  },
+  "bitter-leaf": {
+   "names": "bitter ?lea|onugbu|ewuro",
+   "kcal": 65,
+   "protein": 5.0,
+   "fat": 0.9,
+   "carbs": 6.7,
+   "src": "wafct",
+   "ref": "04_022",
+   "food": "Vernonia, leaves, bitter, fresh, raw"
+  },
+  "uziza": {
+   "names": "uziza|utazi|oziza",
+   "kcal": 32,
+   "protein": 4.0,
+   "fat": 0.3,
+   "carbs": 5.0,
+   "src": "wafct",
+   "ref": "pumpkin leaves",
+   "food": "Stand-in: pumpkin leaves (no row for uziza)",
+   "each": 1
   }
  }
 }

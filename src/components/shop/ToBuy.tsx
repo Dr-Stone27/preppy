@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { dayName, daysBetween, today0, weekStartFromKey } from "@/domain/plan/dates";
 import type { Extra, Round, Week } from "@/domain/plan/types";
 import { forPeople, recipesFor, roundDates, roundMains, slug } from "@/domain/plan/week";
-import { groupOf, guessGroup, pantryItems, pantryMatch, SHOP_ORDER, stockOf, type Stock } from "@/domain/shop/pantry";
+import { groupOf, guessGroup, pantryFor, pantryItems, SHOP_ORDER, stockOf, type Stock } from "@/domain/shop/pantry";
 import { amountNeed, amountText, shopLines, tickKey, type ShopLine } from "@/domain/shop/list";
 import { track } from "@/lib/analytics";
 import { addExtra, newExtraId, removeExtra, setBought, setExtraDone, setStock } from "@/state/store";
@@ -79,7 +79,7 @@ export function ToBuy({ weekKey, week, round: R, statuses, empty }: Props) {
   const nothingMatches = !rows.length && !stockedShown.length;
 
   const add = () => {
-    const match = pantryMatch(query.trim());
+    const match = pantryFor(query.trim());
     const name = match?.name ?? tidy(query);
     const group = groupOf(match?.group ?? guessGroup(name));
     if (!addExtra(weekKey, R.id, { id: newExtraId(), name, group })) return;

@@ -11,7 +11,7 @@ import { nextOpenCook, slug } from "@/domain/plan/week";
 import { cookFromWhatYouHave, type Match } from "@/domain/recipes/have";
 import { allRecipes, recipeHref } from "@/domain/recipes/library";
 import { cardLabel } from "@/domain/recipes/search";
-import { groupOf, guessGroup, pantryItems, pantryMatch, SHOP_ORDER } from "@/domain/shop/pantry";
+import { groupOf, guessGroup, pantryFor, pantryItems, SHOP_ORDER } from "@/domain/shop/pantry";
 import { track } from "@/lib/analytics";
 import { addExtra, getWeek, newExtraId, useData } from "@/state/store";
 import prefs from "@/components/prefs/Preferences.module.css";
@@ -58,7 +58,7 @@ export function WhatCanIMake() {
     e.preventDefault();
     const name = typed.trim().toLowerCase();
     if (!name) return;
-    const match = pantryMatch(name);
+    const match = pantryFor(name);
     const key = match?.id ?? slug(name);
     setPicked((p) => ({ keys: p.keys.includes(key) ? p.keys : [...p.keys, key], custom: match ? p.custom : { ...p.custom, [key]: name } }));
     setTyped("");
@@ -72,7 +72,7 @@ export function WhatCanIMake() {
   const addMissing = (m: Match) => {
     let n = 0;
     for (const { name } of [...m.needFresh, ...m.needShelf]) {
-      const match = pantryMatch(name);
+      const match = pantryFor(name);
       const display = match?.name ?? cap(name);
       if (addExtra(next.weekKey, next.round.id, { id: newExtraId(), name: display, group: groupOf(match?.group ?? guessGroup(name)) })) n++;
     }

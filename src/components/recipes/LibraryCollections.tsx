@@ -6,7 +6,9 @@ import { Icon } from "@/components/ui/Icon";
 import { cuisineOf } from "@/domain/bowl/fromRecipe";
 import type { CuisineFamily } from "@/domain/bowl/types";
 import { baseById, baseOf, basesIn, BASES, type BaseId } from "@/domain/recipes/bases";
+import { goalOf } from "@/domain/plan/week";
 import { recipeHref } from "@/domain/recipes/library";
+import { macrosOf } from "@/domain/recipes/nutrition";
 import { CUISINE_LABEL, cuisinesIn } from "@/domain/recipes/search";
 import type { Recipe } from "@/domain/recipes/types";
 import styles from "./LibraryCollections.module.css";
@@ -27,6 +29,21 @@ export type CollectionKey = string;
 
 const CUISINES = new Set(Object.keys(CUISINE_LABEL));
 
+/** Collections by calories and protein per portion (the dish alone, before a side), stated or estimated. */
+const BY_NUMBERS = {
+  lighter: { title: "Lighter dishes", note: "500 kcal or less a portion", tint: "var(--color-success-soft)", keep: (k: number, p: number) => k > 0 && k <= 500 && p >= 0 },
+  protein: { title: "High protein", note: "40 g protein or more a portion", tint: "var(--color-action-soft)", keep: (_k: number, p: number) => p >= 40 },
+  hearty: { title: "Hearty plates", note: "700 kcal or more a portion", tint: "var(--color-warning-soft)", keep: (k: number) => k >= 700 },
+} as const;
+type NumbersKey = keyof typeof BY_NUMBERS;
+const byNumbers = (key: NumbersKey, list: Recipe[]) =>
+  list.filter((r) => {
+    const m = r.kind === "main" ? macrosOf(r) : null;
+    return m ? BY_NUMBERS[key].keep(m.kcal ?? 0, m.protein ?? 0) : false;
+  });
+/** The rows a goal puts first. Keeping as you are shows the two that help most people plan. */
+const GOAL_ROWS = { lose: ["lighter", "protein"], keep: ["lighter", "protein"], gain: ["protein", "hearty"] } as const;
+
 /** The recipes in a collection, its name, and its base when it is one. Null when the key isn't a collection. */
 export function collection(key: CollectionKey, recipes: Recipe[]) {
   const [kind, id] = key.split(":");
@@ -36,6 +53,10 @@ export function collection(key: CollectionKey, recipes: Recipe[]) {
   }
   if (kind === "cuisine" && CUISINES.has(id)) {
     return { title: CUISINE_LABEL[id as CuisineFamily], list: recipes.filter((r) => r.kind === "main" && r.origin !== "shared" && cuisineOf(r) === id) };
+  }
+  if (kind === "goal" && id in BY_NUMBERS) {
+    const k = id as NumbersKey;
+    return { title: BY_NUMBERS[k].title, list: byNumbers(k, recipes.filter((r) => r.origin !== "shared")) };
   }
   if (kind === "sweet") return { title: "Breakfast & sweets", list: recipes.filter((r) => r.kind === "sweet" && r.origin !== "shared") };
   if (kind === "all") return { title: "All recipes", list: recipes.filter((r) => r.origin !== "shared") };
@@ -90,6 +111,19 @@ export function CollectionsHome({
             );
           })}
         </div>
+      </section>
+
+      <section className={styles.shelf}>
+        <div>
+          <h2 className="t-h3">For your goal</h2>
+          <p className="t-small t-muted">By calories and protein a portion, before a side. Most are estimates.</p>
+        </div>
+        {GOAL_ROWS[goalOf()].map((k) => {
+          const list = byNumbers(k, own);
+          return list.length > 0 ? (
+            <Banner key={k} title={BY_NUMBERS[k].title} note={`${count(list.length)} · ${BY_NUMBERS[k].note}`} recipes={list} tint={BY_NUMBERS[k].tint} onClick={() => onOpen(`goal:${k}`)} />
+          ) : null;
+        })}
       </section>
 
       <section className={styles.shelf}>

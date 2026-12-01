@@ -4,7 +4,7 @@ import { LOOSE, normUnit } from "@/domain/shop/amounts";
 import { pantryMatch } from "@/domain/shop/pantry";
 import type { Recipe } from "@/domain/recipes/types";
 import { addDays, dateLabel, dayName, daysBetween, weekKey, weekStartFromKey, weekStartOf } from "./dates";
-import type { Cell, Prefs, Round, RoundId, SlotId, Week } from "./types";
+import type { Cell, Goal, Prefs, Round, RoundId, SlotId, Week } from "./types";
 
 export const SLOTS: { id: SlotId; label: string; short: string; kind: "main" | "sweet" }[] = [
   { id: "breakfast", label: "Breakfast", short: "Breakfast", kind: "sweet" },
@@ -27,9 +27,20 @@ export const peopleOf = (prefs: Prefs) => Math.min(MAX_PEOPLE, Math.max(1, Math.
 
 /** Set by the store whenever prefs change, so every amount scales without passing it through each screen. */
 let household = 1;
+let goal: Goal = "keep";
 export function registerPeople(prefs: Prefs) {
   household = peopleOf(prefs);
+  goal = prefs.goal ?? "keep";
 }
+export const goalOf = () => goal;
+
+/**
+ * How big a side is for this person's goal, against the usual portion: a lighter plate when losing weight, a bigger one
+ * when gaining. The main stays as the recipe makes it; the side is where a plate is easiest to change.
+ */
+export const SIDE_SHARE: Record<Goal, number> = { lose: 0.6, keep: 1, gain: 1.4 };
+/** Grams of a side on one plate for this person's goal, rounded to 10 g. */
+export const sidePlateGrams = (usual: number) => Math.round((usual * SIDE_SHARE[goal]) / 10) * 10;
 export const householdSize = () => household;
 
 /** "for 1 person", "for 3 people" */
@@ -240,8 +251,9 @@ export function dayMacros(day: number, cells: Record<string, Cell>) {
     // A main and its side count as one meal: both need numbers for the meal to be known.
     const side = c.base ? sideMacros(c.base) : undefined;
     if (m && (m.kcal || m.protein) && side !== null) {
-      kcal += (m.kcal ?? 0) + (side?.kcal ?? 0);
-      protein += (m.protein ?? 0) + (side?.protein ?? 0);
+      const share = SIDE_SHARE[goal];
+      kcal += (m.kcal ?? 0) + (side?.kcal ?? 0) * share;
+      protein += (m.protein ?? 0) + (side?.protein ?? 0) * share;
       known++;
     } else unknown++;
   }

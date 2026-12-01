@@ -16,7 +16,8 @@ import { cookDishes, fallbackPlan, keepApart, planFromAi, sharedBases, startTheD
 import { baseById, baseOf } from "@/domain/recipes/bases";
 import { today0, weekKey, weekStartFromKey } from "@/domain/plan/dates";
 import type { RoundId } from "@/domain/plan/types";
-import { householdSize, mealsAndPortions, roundLabel, roundSides, weekStartFor } from "@/domain/plan/week";
+import { goalOf, householdSize, mealsAndPortions, roundLabel, roundSides, sidePlateGrams, weekStartFor } from "@/domain/plan/week";
+import { sideMacros } from "@/domain/recipes/nutrition";
 import { allRecipes } from "@/domain/recipes/library";
 import { authHeader } from "@/lib/supabase";
 import { shopLines } from "@/domain/shop/list";
@@ -139,6 +140,11 @@ export function CookDay() {
   const R = week.rounds.find((x) => x.id === (params.get("round") as RoundId)) ?? week.rounds[0];
   const dishes = cookDishes(R, week.cells);
   const sides = roundSides(R, week.cells);
+  // Grams a plate for each side we have figures for, sized for this person's goal.
+  const plates = sides.flatMap((s) => {
+    const m = sideMacros(s.name);
+    return m ? [`${sidePlateGrams(m.grams)} g ${s.name.toLowerCase()}`] : [];
+  });
   const plan = R.cookPlan;
   const close = () => router.push("/plan");
 
@@ -287,6 +293,11 @@ export function CookDay() {
             <p className="t-small">
               {listWords(sides.map((s, k) => `${k ? s.name.toLowerCase() : s.name} for ${s.meals === 1 ? "1 meal" : `${s.meals} meals`}`))}, to go with the mains.
             </p>
+            {plates.length > 0 && (
+              <p className="t-small t-muted">
+                {goalOf() === "keep" ? "A usual plate" : goalOf() === "lose" ? "For your goal, a lighter plate" : "For your goal, a bigger plate"}: {listWords(plates)}.
+              </p>
+            )}
           </section>
         )}
         <p className="t-small t-muted">Breakfast & sweets aren’t part of the batch. Make them fresh each day.</p>

@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { FilterChip } from "@/components/ui/Chip";
+import type { Goal } from "@/domain/plan/types";
 import { Icon } from "@/components/ui/Icon";
 import { coverText, MAX_COOK_DAYS, MAX_PEOPLE } from "@/domain/plan/week";
 import { customTerms, hasOption, NEVER_OPTIONS, SIDE_OPTIONS, toggleOption } from "@/domain/prefs/options";
@@ -154,6 +155,26 @@ export function KitchenEditor({ statuses, onChange }: { statuses: Record<string,
           );
         })}
       </div>
+    </div>
+  );
+}
+
+const GOALS: { id: Goal; label: string; note: string }[] = [
+  { id: "lose", label: "Lose weight", note: "Smaller sides, lighter dishes first" },
+  { id: "keep", label: "Keep as I am", note: "Usual portions" },
+  { id: "gain", label: "Gain or build muscle", note: "Bigger sides, high-protein and hearty dishes first" },
+];
+
+/** What this person eats for. Sets side portions and which dishes the library puts first. */
+export function GoalEditor({ goal, onChange }: { goal: Goal; onChange: (next: Goal) => void }) {
+  return (
+    <div className={styles.chips} role="radiogroup" aria-label="Your goal">
+      {GOALS.map((g) => (
+        <FilterChip key={g.id} selected={goal === g.id} onClick={() => onChange(g.id)}>
+          {g.label}
+        </FilterChip>
+      ))}
+      <p className="t-small t-muted" style={{ flexBasis: "100%", margin: 0 }}>{GOALS.find((g) => g.id === goal)!.note}.</p>
     </div>
   );
 }

@@ -44,6 +44,9 @@ export type Week = {
   prices?: Record<string, number>;
 };
 
+/** Lose weight, keep as you are, or gain (build muscle). */
+export type Goal = "lose" | "keep" | "gain";
+
 export type Prefs = {
   never: string[];
   bases: string[];
@@ -53,6 +56,8 @@ export type Prefs = {
   shareName?: string;
   /** How many people each meal feeds. Missing means one. */
   people?: number;
+  /** What this person is eating for. Sets how big a side is and which dishes the library puts first. Missing means "keep". */
+  goal?: Goal;
   /** Set once the first-run setup is finished or skipped. */
   onboarded?: boolean;
   /** The getting-started checklist on Home was hidden. */

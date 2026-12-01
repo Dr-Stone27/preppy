@@ -40,7 +40,7 @@ export function Preferences() {
       <section className={styles.section}>
         <div>
           <h2 className="t-h3">Your goal</h2>
-          <p className="t-small t-muted">Sets how big a side is on each plate and which dishes the library shows first. Calories are estimates.</p>
+          <p className="t-small t-muted">Sets how much rice, yam or swallow goes on each plate, and which dishes the library shows first.</p>
         </div>
         <GoalEditor goal={data.prefs.goal ?? "keep"} onChange={(goal) => updatePrefs((p) => ({ ...p, goal }))} />
       </section>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { BowlCollage, heroBowlSize } from "@/components/bowl/BowlCollage";
-import { CookDaysEditor, KitchenEditor, NeverEditor, PeopleEditor, SidesEditor } from "@/components/prefs/PrefEditors";
+import { CookDaysEditor, GoalEditor, KitchenEditor, NeverEditor, PeopleEditor, SidesEditor } from "@/components/prefs/PrefEditors";
 import { Button, IconButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { peopleOf } from "@/domain/plan/week";
@@ -16,8 +16,8 @@ import { AccountPanel } from "@/components/account/AccountPanel";
 import builder from "@/components/plan/RoundBuilder.module.css";
 import styles from "./Welcome.module.css";
 
-// Steps in order. The progress dots cover the four questions between the intro and the end.
-const COOK = 1, NEVER = 2, SIDES = 3, KITCHEN = 4, SIGN_IN = 5, DONE = 6;
+// Steps in order. The progress dots cover the questions between the intro and the end.
+const COOK = 1, NEVER = 2, SIDES = 3, GOAL = 4, KITCHEN = 5, SIGN_IN = 6, DONE = 7;
 const HOW = [
   { title: "Cook a few times, eat all week", body: "Pick the days you cook. Each cook covers the days until the next one." },
   { title: "Keep it interesting", body: "Pick two or three mains for each cook. Preppy tells you when two taste the same." },
@@ -131,6 +131,16 @@ export function Welcome() {
         <SidesEditor bases={data.prefs.bases} onChange={(bases) => updatePrefs((p) => ({ ...p, bases }))} />
       </>
     );
+  } else if (step === GOAL) {
+    body = (
+      <>
+        <div className={builder.intro}>
+          <h1 className="t-h1">What are you eating for?</h1>
+          <p className="t-muted">This sets how much rice, yam or swallow goes on each plate, and which dishes Preppy shows you first. Not sure? Leave it on Eat as usual.</p>
+        </div>
+        <GoalEditor goal={data.prefs.goal ?? "keep"} onChange={(goal) => updatePrefs((p) => ({ ...p, goal }))} />
+      </>
+    );
   } else if (step === KITCHEN) {
     body = (
       <>
@@ -185,7 +195,7 @@ export function Welcome() {
     );
   }
 
-  if (step === NEVER || step === SIDES || step === KITCHEN)
+  if (step === NEVER || step === SIDES || step === GOAL || step === KITCHEN)
     foot = (
       <Button block onClick={() => setStep(step + 1)}>
         Next
@@ -204,7 +214,7 @@ export function Welcome() {
         )}
         {step > 0 && step < DONE ? (
           <span className={builder.progress} aria-label={`Step ${step} of ${DONE - 1}`}>
-            {[COOK, NEVER, SIDES, KITCHEN, SIGN_IN].map((n) => (
+            {[COOK, NEVER, SIDES, GOAL, KITCHEN, SIGN_IN].map((n) => (
               <i key={n} data-on={n <= step || undefined} />
             ))}
           </span>

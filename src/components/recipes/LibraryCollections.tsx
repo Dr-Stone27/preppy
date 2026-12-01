@@ -31,9 +31,9 @@ const CUISINES = new Set(Object.keys(CUISINE_LABEL));
 
 /** Collections by calories and protein per portion (the dish alone, before a side), stated or estimated. */
 const BY_NUMBERS = {
-  lighter: { title: "Lighter dishes", note: "500 kcal or less a portion", tint: "var(--color-success-soft)", keep: (k: number, p: number) => k > 0 && k <= 500 && p >= 0 },
+  lighter: { title: "Lighter dishes", note: "up to 500 kcal a portion", tint: "var(--color-success-soft)", keep: (k: number, p: number) => k > 0 && k <= 500 && p >= 0 },
   protein: { title: "High protein", note: "40 g protein or more a portion", tint: "var(--color-action-soft)", keep: (_k: number, p: number) => p >= 40 },
-  hearty: { title: "Hearty plates", note: "700 kcal or more a portion", tint: "var(--color-warning-soft)", keep: (k: number) => k >= 700 },
+  hearty: { title: "Filling dishes", note: "700 kcal or more a portion", tint: "var(--color-warning-soft)", keep: (k: number) => k >= 700 },
 } as const;
 type NumbersKey = keyof typeof BY_NUMBERS;
 const byNumbers = (key: NumbersKey, list: Recipe[]) =>
@@ -116,7 +116,7 @@ export function CollectionsHome({
       <section className={styles.shelf}>
         <div>
           <h2 className="t-h3">For your goal</h2>
-          <p className="t-small t-muted">By calories and protein a portion, before a side. Most are estimates.</p>
+          <p className="t-small t-muted">Calories and protein for one portion, not counting the side. Most are estimates.</p>
         </div>
         {GOAL_ROWS[goalOf()].map((k) => {
           const list = byNumbers(k, own);

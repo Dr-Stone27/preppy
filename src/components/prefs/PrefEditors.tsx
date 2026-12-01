@@ -160,9 +160,9 @@ export function KitchenEditor({ statuses, onChange }: { statuses: Record<string,
 }
 
 const GOALS: { id: Goal; label: string; note: string }[] = [
-  { id: "lose", label: "Lose weight", note: "Smaller sides, lighter dishes first" },
-  { id: "keep", label: "Keep as I am", note: "Usual portions" },
-  { id: "gain", label: "Gain or build muscle", note: "Bigger sides, high-protein and hearty dishes first" },
+  { id: "lose", label: "Lose weight", note: "Smaller portions of rice, yam and swallow. Lighter dishes first." },
+  { id: "keep", label: "Eat as usual", note: "Usual portions." },
+  { id: "gain", label: "Gain weight or muscle", note: "Bigger portions of rice, yam and swallow. High-protein and filling dishes first." },
 ];
 
 /** What this person eats for. Sets side portions and which dishes the library puts first. */
@@ -174,7 +174,7 @@ export function GoalEditor({ goal, onChange }: { goal: Goal; onChange: (next: Go
           {g.label}
         </FilterChip>
       ))}
-      <p className="t-small t-muted" style={{ flexBasis: "100%", margin: 0 }}>{GOALS.find((g) => g.id === goal)!.note}.</p>
+      <p className="t-small t-muted" style={{ flexBasis: "100%", margin: 0 }}>{GOALS.find((g) => g.id === goal)!.note}</p>
     </div>
   );
 }

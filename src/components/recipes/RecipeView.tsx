@@ -68,7 +68,7 @@ export function RecipeView({ recipe: r, never, footer }: { recipe: Recipe; never
       )}
 
       {macros.length > 0 && (
-        <section className={styles.macros} aria-label="Nutrition per serving">
+        <section className={styles.macros} aria-label="Nutrition per portion">
           <div className={styles.macroGrid}>
             {macros.map(([label, value, unit]) => (
               <div key={label} className={styles.macro}>
@@ -81,7 +81,7 @@ export function RecipeView({ recipe: r, never, footer }: { recipe: Recipe; never
             ))}
           </div>
           <p className="t-label t-muted">
-            Per serving{m?.estimated ? ` · ${WORKED_OUT}` : r.macrosSource ? ` · ${MACRO_SOURCE[r.macrosSource]}` : ""}
+            Per portion{m?.estimated ? ` · ${WORKED_OUT}` : r.macrosSource ? ` · ${MACRO_SOURCE[r.macrosSource]}` : ""}
           </p>
         </section>
       )}

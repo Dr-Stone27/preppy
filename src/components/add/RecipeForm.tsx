@@ -101,7 +101,7 @@ export function RecipeForm({ initial = {}, submitLabel, onSubmit, onCancel }: Pr
         <textarea rows={6} value={steps} onChange={(e) => setSteps(e.target.value)} placeholder="One step per line" />
       </label>
       <fieldset className={styles.macros}>
-        <legend>Per serving, if the post says</legend>
+        <legend>Per portion, if the post says</legend>
         <label className={styles.field}>
           <span>kcal</span>
           <input type="number" inputMode="numeric" min={0} value={kcal} onChange={(e) => setKcal(e.target.value)} />

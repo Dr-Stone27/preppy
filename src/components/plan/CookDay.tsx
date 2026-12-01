@@ -143,7 +143,7 @@ export function CookDay() {
   // Grams a plate for each side we have figures for, sized for this person's goal.
   const plates = sides.flatMap((s) => {
     const m = sideMacros(s.name);
-    return m ? [`${sidePlateGrams(m.grams)} g ${s.name.toLowerCase()}`] : [];
+    return m ? [`${sidePlateGrams(m.grams)} g of ${s.name.toLowerCase()}`] : [];
   });
   const plan = R.cookPlan;
   const close = () => router.push("/plan");
@@ -295,7 +295,7 @@ export function CookDay() {
             </p>
             {plates.length > 0 && (
               <p className="t-small t-muted">
-                {goalOf() === "keep" ? "A usual plate" : goalOf() === "lose" ? "For your goal, a lighter plate" : "For your goal, a bigger plate"}: {listWords(plates)}.
+                Dish up about {plates.join(" or ")} a plate{goalOf() === "lose" ? ", a little less than usual" : goalOf() === "gain" ? ", a little more than usual" : ""}.
               </p>
             )}
           </section>

@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { FilterChip } from "@/components/ui/Chip";
 import { lastCookFresh, dishesUsingLeftovers } from "@/domain/plan/useup";
 import { cardLabel, CUISINE_LABEL, cuisinesIn, filterRecipes } from "@/domain/recipes/search";
+import { macrosOf } from "@/domain/recipes/nutrition";
 import type { CuisineFamily } from "@/domain/bowl/types";
 import { BowlCollage, heroBowlSize } from "@/components/bowl/BowlCollage";
 import { BowlIllustration } from "@/components/bowl/BowlIllustration";
@@ -316,7 +317,7 @@ export function RoundBuilder({ weekKey, weekStart, round: R, prefs, onClose }: P
 
 function PickCard({ recipe: r, never, selected, onToggle, note }: { recipe: Recipe; never: string[]; selected: boolean; onToggle: () => void; note?: string }) {
   const { items } = ruleWarnings(r, never);
-  const m = r.macros;
+  const m = macrosOf(r);
   return (
     <div className={styles.pickWrap}>
       <button type="button" className={styles.pick} aria-pressed={selected} onClick={onToggle}>
@@ -327,7 +328,7 @@ function PickCard({ recipe: r, never, selected, onToggle, note }: { recipe: Reci
         <span className={styles.pickTitle}>{r.title}</span>
         <span className={styles.pickMeta}>
           <Tag>{cardLabel(r)}</Tag>
-          {m?.protein ? <span className="t-label t-muted">{m.protein} g protein</span> : null}
+          {m?.protein ? <span className="t-label t-muted">{m.estimated ? "about " : ""}{m.protein} g protein</span> : null}
         </span>
         {note && <span className={styles.pickNote}>{note}</span>}
         {items.length > 0 && <span className={styles.pickWarn}>Has {items.join(", ")}</span>}

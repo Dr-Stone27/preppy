@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { macrosOf } from "@/domain/recipes/nutrition";
 import type { ReactNode } from "react";
 import { BowlIllustration } from "@/components/bowl/BowlIllustration";
 import { FoodRuleWarning } from "@/components/recipes/FoodRuleWarning";
@@ -10,13 +11,14 @@ import type { Recipe } from "@/domain/recipes/types";
 import styles from "./RecipeView.module.css";
 
 const MACRO_SOURCE = { post: "From the post", estimate: "Estimate", you: "Your numbers" } as const;
+const WORKED_OUT = "Estimated from the ingredients";
 
 /** The full recipe: bowl, tags, food-rule warnings, macros, scalable ingredients, method and source. */
 export function RecipeView({ recipe: r, never, footer }: { recipe: Recipe; never?: string[]; footer?: ReactNode }) {
 
   // When the caller doesn't know this person's food rules (library pages are drawn on the server), the browser reads them.
   const warnings = ruleWarnings(r, never ?? []);
-  const m = r.macros;
+  const m = macrosOf(r);
   const macros = m ? ([["kcal", m.kcal, ""], ["Protein", m.protein, "g"], ["Carbs", m.carbs, "g"], ["Fat", m.fat, "g"]] as const).filter(([, v]) => v != null) : [];
   let host = "";
   let href = "";
@@ -79,7 +81,7 @@ export function RecipeView({ recipe: r, never, footer }: { recipe: Recipe; never
             ))}
           </div>
           <p className="t-label t-muted">
-            Per serving{r.macrosSource ? ` · ${MACRO_SOURCE[r.macrosSource]}` : ""}
+            Per serving{m?.estimated ? ` · ${WORKED_OUT}` : r.macrosSource ? ` · ${MACRO_SOURCE[r.macrosSource]}` : ""}
           </p>
         </section>
       )}

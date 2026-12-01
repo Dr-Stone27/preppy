@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { FilterChip } from "@/components/ui/Chip";
 import { Icon } from "@/components/ui/Icon";
 import { dayName, weekStartFromKey } from "@/domain/plan/dates";
+import { macrosOf } from "@/domain/recipes/nutrition";
 import type { Prefs, SlotId, Week } from "@/domain/plan/types";
 import { cellKey, needs, recipesFor, roundOfDay, slug, SLOTS } from "@/domain/plan/week";
 import { pantryItem } from "@/domain/shop/pantry";
@@ -24,8 +25,9 @@ type Props = {
 };
 
 function macroLine(r: Recipe) {
-  const m = r.macros;
-  return [cardLabel(r), m?.kcal ? `${m.kcal.toLocaleString()} kcal` : "", m?.protein ? `${m.protein} g protein` : ""].filter(Boolean).join(" · ");
+  const m = macrosOf(r);
+  const about = m?.estimated ? "about " : "";
+  return [cardLabel(r), m?.kcal ? `${about}${m.kcal.toLocaleString()} kcal` : "", m?.protein ? `${m.protein} g protein` : ""].filter(Boolean).join(" · ");
 }
 
 /** Change, clear or add a side to one meal in the timetable. */

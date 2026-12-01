@@ -1,4 +1,5 @@
 import { recipeById } from "@/domain/recipes/library";
+import { macrosOf } from "@/domain/recipes/nutrition";
 import { LOOSE, normUnit } from "@/domain/shop/amounts";
 import { pantryMatch } from "@/domain/shop/pantry";
 import type { Recipe } from "@/domain/recipes/types";
@@ -235,9 +236,10 @@ export function dayMacros(day: number, cells: Record<string, Cell>) {
     const c = cells[cellKey(day, slot.id)];
     const r = c && recipeById(c.r);
     if (!r) continue;
-    if (r.macros && (r.macros.kcal || r.macros.protein)) {
-      kcal += r.macros.kcal ?? 0;
-      protein += r.macros.protein ?? 0;
+    const m = macrosOf(r);
+    if (m && (m.kcal || m.protein)) {
+      kcal += m.kcal ?? 0;
+      protein += m.protein ?? 0;
       known++;
     } else unknown++;
   }

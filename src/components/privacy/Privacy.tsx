@@ -51,8 +51,14 @@ export function Privacy() {
           <Link href="/settings">Settings</Link> → Delete my account removes your account, everything saved to it and every recipe you shared. Signing out clears this device.
         </p>
 
+        <h2 className="t-h3">Calorie estimates</h2>
+        <p>
+          Where a recipe doesn&rsquo;t state its own numbers, Preppy works them out from the ingredients, using USDA FoodData Central and the FAO/INFOODS
+          Food Composition Table for Western Africa (2019; Vincent et al., Rome, FAO, 2020). They&rsquo;re estimates, marked as such.
+        </p>
+
         <p>Nothing is sold or shared for advertising. Questions: reply to any sign-in email.</p>
-        <p className="t-small t-muted">Updated 12 November 2026.</p>
+        <p className="t-small t-muted">Updated 1 December 2026.</p>
       </div>
     </div>
   );

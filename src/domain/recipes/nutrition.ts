@@ -125,3 +125,18 @@ export function macrosOf(r: Recipe): (Macros & { estimated?: boolean }) | null {
   return memo.get(r)!;
 }
 const memo = new WeakMap<Recipe, Estimate | null>();
+
+type Side = Macros & { grams: number };
+const SIDES = (table as unknown as { sides: Record<string, Side> }).sides;
+/** Other names people type for the same side. */
+const SIDE_ALIASES: [RegExp, string][] = [
+  [/^eba$|garri|gari/, "Garri"], [/dodo|fried plantain|plantain/, "Plantain"], [/^white rice$|boiled rice/, "Rice"], [/boiled yam/, "Yam"],
+  [/fries|chips/, "Chips"], [/^swallow$/, "Garri"], [/semovita|semolina/, "Semo"], [/tortilla|wrap/, "Wraps"],
+];
+
+/** One person's portion of a side, as eaten ("Yam" → 200 g boiled yam, 264 kcal). Null for a side we have no figures for. */
+export function sideMacros(name: string): Side | null {
+  const n = name.trim().toLowerCase();
+  const key = Object.keys(SIDES).find((k) => k.toLowerCase() === n) ?? SIDE_ALIASES.find(([re]) => re.test(n))?.[1];
+  return key ? SIDES[key] : null;
+}

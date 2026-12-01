@@ -54,7 +54,7 @@ export function Privacy() {
         <h2 className="t-h3">Calorie estimates</h2>
         <p>
           Where a recipe doesn&rsquo;t state its own numbers, Preppy works them out from the ingredients, using USDA FoodData Central and the FAO/INFOODS
-          Food Composition Table for Western Africa (2019; Vincent et al., Rome, FAO, 2020). They&rsquo;re estimates, marked as such.
+          Food Composition Table for Western Africa (2019; Vincent et al., Rome, FAO, 2020). Sides count as one person&rsquo;s usual portion, like 200 g of rice or a 250 g swallow. They&rsquo;re estimates, marked as such.
         </p>
 
         <p>Nothing is sold or shared for advertising. Questions: reply to any sign-in email.</p>

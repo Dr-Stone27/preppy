@@ -1,5 +1,5 @@
 {
- "_about": "Calories, protein, fat and carbs per 100 g of the edible part, one row per pantry item. From USDA FoodData Central SR Legacy (April 2018, public domain, CC0) and the FAO/INFOODS Food Composition Table for Western Africa (2019, Vincent et al. 2020, Rome, FAO; free for non-commercial use with this citation, adaptations under the same licence). 'ref' is the source's food code. Spice blends without their own row use curry powder's figures; they're used in grams, so the effect is tiny. Chicken thighs use the skinless figure, since most meal-prep recipes mean skinless. When a recipe gives a cooked weight of rice or pasta, the cooked figures are used (USDA 168878 rice, 130 kcal; 169737 pasta, 158 kcal).",
+ "_about": "Calories, protein, fat and carbs per 100 g of the edible part, one row per pantry item. From USDA FoodData Central SR Legacy (April 2018, public domain, CC0) and the FAO/INFOODS Food Composition Table for Western Africa (2019, Vincent et al. 2020, Rome, FAO; free for non-commercial use with this citation, adaptations under the same licence). 'ref' is the source's food code. Spice blends without their own row use curry powder's figures; they're used in grams, so the effect is tiny. Chicken thighs use the skinless figure, since most meal-prep recipes mean skinless. When a recipe gives a cooked weight of rice or pasta, the cooked figures are used (USDA 168878 rice, 130 kcal; 169737 pasta, 158 kcal). 'sides' are one person's portion as eaten (grams given). Swallows have no ready row, so they're worked out from the dry flour at about 62% water once made; pounded yam is boiled yam.",
  "items": {
   "baking-powder": {
    "kcal": 53.0,
@@ -1233,6 +1233,200 @@
    "src": "usda",
    "ref": "170933",
    "food": "Spices, pepper, white"
+  }
+ },
+ "sides": {
+  "Rice": {
+   "grams": 200,
+   "kcal": 260,
+   "protein": 5.4,
+   "carbs": 56.4,
+   "fat": 0.6,
+   "basis": "USDA 168878 white rice, cooked"
+  },
+  "Brown rice": {
+   "grams": 200,
+   "kcal": 246,
+   "protein": 5.4,
+   "carbs": 51.2,
+   "fat": 2.0,
+   "basis": "USDA 169704 brown rice, cooked"
+  },
+  "Yam": {
+   "grams": 200,
+   "kcal": 264,
+   "protein": 4.8,
+   "carbs": 53.6,
+   "fat": 0.8,
+   "basis": "FAO 02_020 yam, boiled"
+  },
+  "Pounded yam": {
+   "grams": 250,
+   "kcal": 330,
+   "protein": 6.0,
+   "carbs": 67.0,
+   "fat": 1.0,
+   "basis": "FAO 02_020 boiled yam, pounded with no water added"
+  },
+  "Beans": {
+   "grams": 200,
+   "kcal": 232,
+   "protein": 15.4,
+   "carbs": 41.6,
+   "fat": 1.0,
+   "basis": "USDA 173759 cowpeas, boiled"
+  },
+  "Plantain": {
+   "grams": 100,
+   "kcal": 375,
+   "protein": 2.1,
+   "carbs": 51.7,
+   "fat": 16.9,
+   "basis": "FAO 02_084 plantain, deep fried (dodo)"
+  },
+  "Garri": {
+   "grams": 250,
+   "kcal": 365,
+   "protein": 1.2,
+   "carbs": 86.5,
+   "fat": 0.5,
+   "basis": "FAO 02_039 gari, made into eba at about 62% water"
+  },
+  "Amala": {
+   "grams": 250,
+   "kcal": 335,
+   "protein": 6.2,
+   "carbs": 68.0,
+   "fat": 1.0,
+   "basis": "FAO 02_019 yam, as yam flour made into amala at about 62% water"
+  },
+  "Semo": {
+   "grams": 250,
+   "kcal": 392,
+   "protein": 13.8,
+   "carbs": 79.2,
+   "fat": 1.2,
+   "basis": "USDA semolina, made into a swallow at about 62% water"
+  },
+  "Fufu": {
+   "grams": 250,
+   "kcal": 370,
+   "protein": 2.2,
+   "carbs": 86.8,
+   "fat": 0.8,
+   "basis": "FAO 02_040 dry fufu flour, made up at about 62% water"
+  },
+  "Bread": {
+   "grams": 56,
+   "kcal": 149,
+   "protein": 4.3,
+   "carbs": 28.3,
+   "fat": 1.8,
+   "basis": "USDA white bread"
+  },
+  "Wraps": {
+   "grams": 60,
+   "kcal": 184,
+   "protein": 4.9,
+   "carbs": 29.6,
+   "fat": 4.8,
+   "basis": "USDA 175037 flour tortilla"
+  },
+  "Spaghetti": {
+   "grams": 200,
+   "kcal": 316,
+   "protein": 11.6,
+   "carbs": 61.8,
+   "fat": 1.8,
+   "basis": "USDA 169737 pasta, cooked"
+  },
+  "Pasta": {
+   "grams": 200,
+   "kcal": 316,
+   "protein": 11.6,
+   "carbs": 61.8,
+   "fat": 1.8,
+   "basis": "USDA 169737 pasta, cooked"
+  },
+  "Noodles": {
+   "grams": 200,
+   "kcal": 276,
+   "protein": 9.0,
+   "carbs": 50.4,
+   "fat": 4.2,
+   "basis": "USDA 169732 egg noodles, cooked"
+  },
+  "Couscous": {
+   "grams": 180,
+   "kcal": 202,
+   "protein": 6.8,
+   "carbs": 41.8,
+   "fat": 0.4,
+   "basis": "USDA 169700 couscous, cooked"
+  },
+  "Quinoa": {
+   "grams": 180,
+   "kcal": 216,
+   "protein": 7.9,
+   "carbs": 38.3,
+   "fat": 3.4,
+   "basis": "USDA 168917 quinoa, cooked"
+  },
+  "Potatoes": {
+   "grams": 200,
+   "kcal": 172,
+   "protein": 3.4,
+   "carbs": 40.0,
+   "fat": 0.2,
+   "basis": "USDA 170440 potatoes, boiled"
+  },
+  "Sweet potatoes": {
+   "grams": 200,
+   "kcal": 152,
+   "protein": 2.8,
+   "carbs": 35.4,
+   "fat": 0.2,
+   "basis": "USDA 168484 sweet potato, boiled"
+  },
+  "Chips": {
+   "grams": 150,
+   "kcal": 434,
+   "protein": 5.2,
+   "carbs": 55.8,
+   "fat": 21.0,
+   "basis": "USDA 169836 french fries"
+  },
+  "Corn": {
+   "grams": 150,
+   "kcal": 144,
+   "protein": 5.1,
+   "carbs": 31.5,
+   "fat": 2.2,
+   "basis": "USDA 169999 sweet corn, boiled"
+  },
+  "Salad": {
+   "grams": 100,
+   "kcal": 15,
+   "protein": 1.4,
+   "carbs": 2.9,
+   "fat": 0.2,
+   "basis": "USDA 169249 green leaf lettuce, no dressing"
+  },
+  "Coleslaw": {
+   "grams": 100,
+   "kcal": 126,
+   "protein": 1.2,
+   "carbs": 5.6,
+   "fat": 11.4,
+   "basis": "70% cabbage, 15% carrot, 15% mayonnaise, from the USDA rows above"
+  },
+  "Steamed vegetables": {
+   "grams": 150,
+   "kcal": 98,
+   "protein": 4.3,
+   "carbs": 19.6,
+   "fat": 0.3,
+   "basis": "USDA 170472 mixed vegetables, boiled"
   }
  }
 }

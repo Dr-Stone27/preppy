@@ -1,5 +1,5 @@
 import { recipeById } from "@/domain/recipes/library";
-import { macrosOf } from "@/domain/recipes/nutrition";
+import { macrosOf, sideMacros } from "@/domain/recipes/nutrition";
 import { LOOSE, normUnit } from "@/domain/shop/amounts";
 import { pantryMatch } from "@/domain/shop/pantry";
 import type { Recipe } from "@/domain/recipes/types";
@@ -237,13 +237,15 @@ export function dayMacros(day: number, cells: Record<string, Cell>) {
     const r = c && recipeById(c.r);
     if (!r) continue;
     const m = macrosOf(r);
-    if (m && (m.kcal || m.protein)) {
-      kcal += m.kcal ?? 0;
-      protein += m.protein ?? 0;
+    // A main and its side count as one meal: both need numbers for the meal to be known.
+    const side = c.base ? sideMacros(c.base) : undefined;
+    if (m && (m.kcal || m.protein) && side !== null) {
+      kcal += (m.kcal ?? 0) + (side?.kcal ?? 0);
+      protein += (m.protein ?? 0) + (side?.protein ?? 0);
       known++;
     } else unknown++;
   }
-  return { kcal, protein, known, unknown };
+  return { kcal: Math.round(kcal), protein: Math.round(protein), known, unknown };
 }
 
 /** Average known kcal and protein a day. `partial` means some meals have no numbers. */

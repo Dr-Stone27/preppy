@@ -16,7 +16,7 @@ export function Privacy() {
         <p>Preppy is a small app in early testing. This page says what it keeps, where, and how to remove it.</p>
 
         <h2 className="t-h3">On this device</h2>
-        <p>Your plans, pantry, settings and the recipes you save are kept in this browser, so Preppy works without an account.</p>
+        <p>Your plans, pantry, settings and the recipes you save are kept in this browser, so Preppy works without an account. Preppy’s own pages are kept here too, so it opens with no signal.</p>
 
         <h2 className="t-h3">With an account</h2>
         <p>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { lighterTip, macrosOf } from "@/domain/recipes/nutrition";
 import type { ReactNode } from "react";
 import { BowlIllustration } from "@/components/bowl/BowlIllustration";
+import { AddToCook } from "@/components/recipes/AddToCook";
 import { FoodRuleWarning } from "@/components/recipes/FoodRuleWarning";
 import { Ingredients } from "@/components/recipes/Ingredients";
 import { Tag } from "@/components/ui/Chip";
@@ -53,6 +54,7 @@ export function RecipeView({ recipe: r, never, footer }: { recipe: Recipe; never
             {r.kind === "main" && r.withCarb && <Tag>Carb included</Tag>}
           </div>
         </div>
+        {r.origin !== "shared" && <AddToCook id={r.id} />}
       </header>
 
       {never === undefined && <FoodRuleWarning recipe={r} />}

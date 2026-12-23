@@ -48,6 +48,10 @@
   margin-top: var(--space-1);
 }
 
+.addSpace {
+  height: 52px;
+}
+
 .warning {
   display: flex;
   gap: var(--space-3);

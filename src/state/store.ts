@@ -156,6 +156,17 @@ export function cookToday(key: string, day: number): RoundId | null {
   return id;
 }
 
+/** Tick or untick a planned meal as eaten. `cell` is its key in the week, "day|slot". */
+export function setEaten(weekKey: string, cell: string, on: boolean) {
+  updateWeek(weekKey, (w) => {
+    const eaten = { ...w.eaten };
+    if (on) eaten[cell] = true;
+    else delete eaten[cell];
+    w.eaten = eaten;
+    return w;
+  });
+}
+
 const MAX_EXTRAS = 100;
 
 /** A fresh id for something added to a list by hand. */

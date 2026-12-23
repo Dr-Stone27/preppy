@@ -13,7 +13,8 @@ import { goesInFreezer } from "@/domain/plan/cook";
 import { cellKey, dayMacros, missedCook, nextRound, recipesFor, roundDates, roundMains, roundRange, SLOTS, stepWeek, weekStartFor } from "@/domain/plan/week";
 import { recipeById, recipeHref } from "@/domain/recipes/library";
 import { shopLines } from "@/domain/shop/list";
-import { cookToday, type Data, getWeek, useData } from "@/state/store";
+import { cookToday, type Data, getWeek, setEaten, useData } from "@/state/store";
+import { WhatsLeft } from "./WhatsLeft";
 import styles from "./HomeWeek.module.css";
 
 /** The date of the first cook in the week starting on `start`. */
@@ -126,9 +127,14 @@ export function HomeWeek() {
         ) : (
           <>
             <p className="t-small">Nothing picked for {dayName(rStart, R.cook, true)}’s cook yet.</p>
-            <ButtonLink href={thisR ? `/plan?build=${R.id}` : `/plan?week=next&build=${R.id}`} variant={hero ? "primary" : "secondary"} block>
-              Plan this cook
-            </ButtonLink>
+            <div className={styles.actions}>
+              <ButtonLink href={`/plan?build=${R.id}&step=3&auto=1${thisR ? "" : "&week=next"}`} variant={hero ? "primary" : "secondary"} block>
+                Plan it for me
+              </ButtonLink>
+              <ButtonLink href={`/plan?build=${R.id}${thisR ? "" : "&week=next"}`} variant="text" block className={styles.textLink}>
+                Choose the dishes myself
+              </ButtonLink>
+            </div>
           </>
         )}
       </section>
@@ -187,22 +193,40 @@ export function HomeWeek() {
           {SLOTS.map((s) => {
             const c = week.cells[cellKey(dayIndex, s.id)];
             const r = c && recipeById(c.r);
+            // A meal can be ticked once it exists: sweets are made fresh, mains need their cook done.
+            const canEat = !!r && (s.kind === "sweet" || !!week.rounds.find((x) => x.days.includes(dayIndex))?.cooked);
+            const eaten = !!week.eaten?.[cellKey(dayIndex, s.id)];
             return (
-              <li key={s.id}>
+              <li key={s.id} className={styles.mealRow}>
                 <Link href={r ? recipeHref(r) : "/plan"} className={styles.meal}>
                   {r ? <BowlIllustration recipe={r} size={44} decorative /> : <span className={styles.emptyBowl} />}
                   <span className={styles.mealText}>
                     <span className="t-label t-muted">{s.label}</span>
-                    <span className={r ? styles.dishTitle : `${styles.mealTitle} t-muted`}>{r ? r.title : "Nothing planned"}</span>
+                    <span className={r ? `${styles.dishTitle} ${eaten ? "t-muted" : ""}` : `${styles.mealTitle} t-muted`}>{r ? r.title : "Nothing planned"}</span>
                     {c?.base && <span className="t-label t-muted">with {c.base.toLowerCase()}</span>}
                   </span>
-                  <Icon name="chevron" size={18} />
+                  {!canEat && <Icon name="chevron" size={18} />}
                 </Link>
+                {canEat && (
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={eaten}
+                    aria-label={`${s.label} eaten`}
+                    className={styles.eat}
+                    onClick={() => setEaten(weekKey(weekStart), cellKey(dayIndex, s.id), !eaten)}
+                  >
+                    <span className={styles.step} data-done={eaten || undefined}>
+                      {eaten && <Icon name="check" size={16} strokeWidth={2.4} />}
+                    </span>
+                  </button>
+                )}
               </li>
             );
           })}
         </ul>
       </section>
+      <WhatsLeft data={data} />
     </>
   );
 }

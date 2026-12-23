@@ -292,7 +292,11 @@ Motion is short, eased, and explains where things went. Nothing moves linearly, 
 - **Card:** white, 20px radius, card shadow, 16px padding. A **hero card** (peach `tertiary-soft`, 24px radius, 24px padding) holds the screen's one main object. Inputs and inner rows inside it stay white.
 - **Collection card:** a feature card for a group of dishes (a flavour base, Breakfast & sweets), on that group's own soft tint.
 - **Tag:** 24px tall, 10px radius, oat fill, ink label text. The accent tag (orange-soft fill, orange-ink text) is reserved for the single most important tag on a screen, such as "Start the day before". Inside the peach hero card, tags flip to a white fill (the accent tag keeps its orange-ink text) so they stay visible.
-- **Timer pill:** ink fill, cream text, floating shadow, 36px tall with a 48px tap area. It stays pinned at the top of cook day while running. When a timer finishes it turns orange; if two finish together, both may be orange, since each needs action.
+- **Timer pill:** ink fill, cream text, floating shadow, 36px tall with a 48px tap area. It stays pinned at the top of cook day while running. When a timer finishes it turns orange; if two finish together, both may be orange, since each needs action. On every other screen the same pill floats above the tab bar, so a pot is never forgotten while you check the shopping list.
+- **Cook timeline:** one lane per dish on a white card. Teal is time you're busy; the pale teal is a pot looking after itself; empty is oat. Never more than those two fills, and always with the key underneath.
+- **Eaten tick:** the same round tick as the getting-started list, green when done, at the end of a meal row. It replaces the chevron, never sits beside it.
+- **What's left row:** bowl, dish name, portions and eat-by date. At most one orange-toned “Eat this first” tag in the list; food past its date gets the danger tag, in words as well as colour.
+- **No-signal page:** drawn by the service worker, so it can't use the app's fonts or tokens. If the canvas, ink or action colours change, change them in `public/sw.js` too.
 - **Sheet:** white, 28px top radius, slides up.
 - **Eyebrow:** a small uppercase sage label above a group ("SUNDAY COOK", "NEXT UP").
 - **Bowl:** the dish illustration. On a hero card, one or two bowls show at 160px. Three or four overlap and shrink so the group fits the card's width, never below 88px.

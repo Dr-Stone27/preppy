@@ -111,6 +111,10 @@
   font-weight: 600;
 }
 
+.short output {
+  min-width: 1.5em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .add button:active,
   .stepper button:active,

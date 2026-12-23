@@ -1,0 +1,81 @@
+.timeline {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lanes {
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lanes li {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.name {
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.lane {
+  position: relative;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  overflow: hidden;
+}
+
+.lane i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.hands {
+  background: var(--color-action);
+}
+
+/* Mid-teal, so it reads against both the solid parts and the empty track. */
+.wait {
+  background: color-mix(in srgb, var(--color-action) 32%, var(--color-surface));
+}
+
+.axis {
+  position: relative;
+  height: 16px;
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.axis span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.axis span:first-child {
+  transform: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-label);
+  color: var(--color-muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+}

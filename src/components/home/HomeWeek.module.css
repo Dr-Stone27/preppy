@@ -95,6 +95,33 @@
   transform: scale(0.97);
 }
 
+/* A meal with its own button beside the link. */
+.mealRow {
+  display: flex;
+  align-items: center;
+}
+
+.mealRow > .meal {
+  flex: 1;
+  min-width: 0;
+}
+
+.mealTag {
+  margin-top: var(--space-1);
+}
+
+.eat {
+  flex: none;
+  display: grid;
+  place-items: center end;
+  width: var(--touch);
+  height: var(--touch);
+}
+
+.eat .step {
+  margin: 0;
+}
+
 .meal > svg:last-child {
   flex: none;
   color: var(--color-muted);

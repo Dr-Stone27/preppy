@@ -3,11 +3,13 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/Layout";
 import { recipeById } from "@/domain/recipes/library";
-import { deleteRecipe, useData } from "@/state/store";
+import { deleteRecipe, saveRecipe, useData } from "@/state/store";
 import { accountsOn } from "@/lib/supabase";
 import { unshareRecipe } from "@/state/share";
+import { RecipeForm } from "@/components/add/RecipeForm";
 import { RecipeView } from "./RecipeView";
 import { ShareRecipe } from "./ShareRecipe";
 import styles from "./SavedRecipe.module.css";
@@ -17,6 +19,7 @@ export function SavedRecipe() {
   const id = useSearchParams().get("id") ?? "";
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const confirmRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (confirming) confirmRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -37,6 +40,24 @@ export function SavedRecipe() {
       />
     );
 
+  if (editing && r.origin === "you")
+    return (
+      <div className={styles.edit}>
+        <h1 className="t-h1">Edit recipe</h1>
+        {accountsOn && !r.copiedFrom && <p className="t-small t-muted">If you’ve shared it, other cooks keep seeing the old version until you turn sharing off and on again.</p>}
+        <RecipeForm
+          initial={r}
+          submitLabel="Save changes"
+          onSubmit={(next) => {
+            saveRecipe(next);
+            setEditing(false);
+            window.scrollTo(0, 0);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      </div>
+    );
+
   return (
     <RecipeView
       recipe={r}
@@ -49,6 +70,17 @@ export function SavedRecipe() {
               Saved from another cook{r.sharedBy ? `, ${r.sharedBy}` : ""}. It’s your copy: it stays even if they stop sharing it.
             </p>
           )}
+          <Button
+            variant="secondary"
+            block
+            onClick={() => {
+              setEditing(true);
+              window.scrollTo(0, 0);
+            }}
+          >
+            <Icon name="edit" size={20} />
+            Edit recipe
+          </Button>
           <ShareRecipe recipe={r} />
           <div className={styles.delete}>
             {confirming ? (

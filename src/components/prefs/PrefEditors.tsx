@@ -132,6 +132,23 @@ export function PeopleEditor({ people, onChange }: { people: number; onChange: (
   );
 }
 
+export const MAX_BURNERS = 6;
+
+/** Stove rings free on cook day. The cooking order never has more pots going than this. */
+export function BurnersEditor({ burners, onChange }: { burners: number; onChange: (next: number) => void }) {
+  return (
+    <div className={`${styles.stepper} ${styles.short}`}>
+      <button type="button" aria-label="One fewer burner" disabled={burners <= 1} onClick={() => onChange(burners - 1)}>
+        −
+      </button>
+      <output aria-live="polite">{burners}</output>
+      <button type="button" aria-label="One more burner" disabled={burners >= MAX_BURNERS} onClick={() => onChange(burners + 1)}>
+        +
+      </button>
+    </div>
+  );
+}
+
 /** The dry goods, spices and sauces the library uses most, most used first. */
 export function kitchenStaples(limit = 24) {
   return allNeeded([])

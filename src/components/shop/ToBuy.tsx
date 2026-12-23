@@ -2,13 +2,15 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BowlCollage } from "@/components/bowl/BowlCollage";
+import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { dayName, daysBetween, today0, weekStartFromKey } from "@/domain/plan/dates";
 import type { Extra, Round, Week } from "@/domain/plan/types";
-import { forPeople, recipesFor, roundDates, roundMains, slug } from "@/domain/plan/week";
+import { forPeople, recipesFor, roundDates, roundLabel, roundMains, slug } from "@/domain/plan/week";
 import { groupOf, guessGroup, pantryFor, pantryItems, SHOP_ORDER, stockOf, type Stock } from "@/domain/shop/pantry";
-import { amountNeed, amountText, shopLines, tickKey, type ShopLine } from "@/domain/shop/list";
+import { amountNeed, amountText, listText, shopLines, tickKey, type ShopLine } from "@/domain/shop/list";
 import { track } from "@/lib/analytics";
+import { sendText } from "@/lib/handover";
 import { addExtra, newExtraId, removeExtra, setBought, setExtraDone, setStock } from "@/state/store";
 import { GroupTitle } from "./GroupTitle";
 import { ItemArt } from "./ItemArt";
@@ -41,6 +43,7 @@ const rowKey = (r: Row) => (r.kind === "need" ? r.line.key : r.extra.id);
 export function ToBuy({ weekKey, week, round: R, statuses, empty }: Props) {
   const [query, setQuery] = useState("");
   const [note, setNote] = useState("");
+  const [sent, setSent] = useState("");
   // A ticked row stays put until the taps stop, so a second quick tap lands on the row you meant.
   const [held, setHeld] = useState<Record<string, boolean>>({});
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -88,6 +91,12 @@ export function ToBuy({ weekKey, week, round: R, statuses, empty }: Props) {
     setNote(`Added ${name} under ${group}.`);
   };
 
+  const send = async () => {
+    const res = await sendText("Shopping list", listText(`Shopping for ${roundLabel(R, weekStartFromKey(weekKey)).replace(" cook", "’s cook")}`, R, buy));
+    if (res === "shared" || res === "copied") track("list_sent", { how: res });
+    setSent(res === "copied" ? "Copied. Paste it into a message." : res === "failed" ? "Couldn’t send it from here." : "");
+  };
+
   const nothingYet = !buy.length && !stocked.length && !extras.length;
 
   return (
@@ -108,6 +117,17 @@ export function ToBuy({ weekKey, week, round: R, statuses, empty }: Props) {
         <div className={styles.bar} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Shopping progress">
           <i style={{ width: `${pct}%` }} />
         </div>
+        {got < total && (
+          <Button variant="secondary" block onClick={send}>
+            <Icon name="send" size={20} />
+            Send this list
+          </Button>
+        )}
+        {sent && (
+          <p className="t-small" role="status">
+            {sent}
+          </p>
+        )}
       </section>
 
       <div className={styles.finderWrap}>

@@ -74,6 +74,13 @@ const SOLD_AS: Record<string, { sold: string; per: Record<string, number> }> = {
   watercress: { sold: "bunch", per: { "": 1, handful: 3, bunch: 1 } },
 };
 
+/** What the cooking uses, in the recipes' own units: "9", "8 cloves", "1.2 kg". Empty when no recipe gives an amount. */
+export const amountUsed = (amounts: Map<string, number>) =>
+  [...amounts]
+    .filter(([, q]) => q > 0)
+    .map(([u, q]) => say(q, u))
+    .join(" + ");
+
 export type ShopAmount = { text: string; need?: string };
 
 /**

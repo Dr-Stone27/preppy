@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { BowlCollage, heroBowlSize } from "@/components/bowl/BowlCollage";
 import { BowlIllustration } from "@/components/bowl/BowlIllustration";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -11,6 +12,7 @@ import { startTheDayBefore } from "@/domain/plan/cook";
 import { recipeById } from "@/domain/recipes/library";
 import { ruleWarnings, warningSentence } from "@/domain/recipes/rules";
 import { useData } from "@/state/store";
+import { RemindMe } from "./ReminderSheet";
 import styles from "./Plan.module.css";
 
 type Props = {
@@ -19,11 +21,14 @@ type Props = {
   weekStart: Date;
   onPlan: () => void;
   onMeal: (day: number, slot: SlotId) => void;
+  /** A cook that's done: just its dishes, until its meals are asked for. */
+  folded?: boolean;
   /** The screen's main cook: hero card, large bowls, the screen's one primary button and its one accent tag. */
   hero?: boolean;
 };
 
-export function RoundCard({ round: R, week, weekStart, onPlan, onMeal, hero = false }: Props) {
+export function RoundCard({ round: R, week, weekStart, onPlan, onMeal, hero = false, folded = false }: Props) {
+  const [open, setOpen] = useState(!folded);
   const status = roundStatus(R);
   const mains = recipesFor(roundMains(R, week.cells));
   const avg = roundAverage(R, week.cells);
@@ -82,7 +87,7 @@ export function RoundCard({ round: R, week, weekStart, onPlan, onMeal, hero = fa
             <p className="t-small t-muted">Start the day before: {dayBefore.join(" and ")} marinates best overnight.</p>
           )}
 
-          {avg && (
+          {open && avg && (
             <div className={styles.chips}>
               {avg && (
                 <Tag>
@@ -92,6 +97,7 @@ export function RoundCard({ round: R, week, weekStart, onPlan, onMeal, hero = fa
             </div>
           )}
 
+          {open && (
           <div className={styles.table} role="grid" aria-label={`${roundLabel(R, weekStart)} meals`}>
             <div className={styles.tableHead} role="row">
               <span role="columnheader" />
@@ -129,16 +135,25 @@ export function RoundCard({ round: R, week, weekStart, onPlan, onMeal, hero = fa
               </div>
             ))}
           </div>
+          )}
 
           <div className={styles.roundActions}>
-            {R.confirmed && (
+            {folded && (
+              <Button variant="secondary" aria-expanded={open} onClick={() => setOpen(!open)}>
+                {open ? "Hide meals" : "See meals"}
+              </Button>
+            )}
+            {open && R.confirmed && (
               <ButtonLink href={`/plan/cook?week=${weekKey(weekStart)}&round=${R.id}`} variant={hero && !R.cooked ? "primary" : "secondary"}>
                 {R.cooked ? "View cook day" : "Cook day"}
               </ButtonLink>
             )}
-            <Button variant="secondary" onClick={onPlan}>
-              Edit this cook
-            </Button>
+            {open && (
+              <Button variant="secondary" onClick={onPlan}>
+                Edit this cook
+              </Button>
+            )}
+            {R.confirmed && !R.cooked && <RemindMe round={R} week={week} weekStart={weekStart} />}
           </div>
         </>
       )}

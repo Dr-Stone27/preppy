@@ -146,13 +146,15 @@ export function PlanScreen() {
       )}
 
       <div className={styles.rounds}>
-        {shown.map((R) => (
+        {/* Cooks still to do first. One that's done folds away under them. */}
+        {[...shown.filter((R) => !R.cooked), ...shown.filter((R) => R.cooked)].map((R) => (
           <RoundCard
             key={R.id}
             round={R}
             week={week}
             weekStart={weekStart}
             hero={R.id === heroId}
+            folded={!!R.cooked && shown.some((x) => !x.cooked)}
             onPlan={() => build(R.id)}
             onMeal={(day, slot) => setMeal({ day, slot })}
           />

@@ -1,3 +1,8 @@
+.edit {
+  display: grid;
+  gap: var(--space-4);
+}
+
 .delete {
   display: grid;
   gap: var(--space-3);

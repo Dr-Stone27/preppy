@@ -148,6 +148,10 @@
   gap: var(--space-3);
 }
 
+.dish > span:nth-child(2) {
+  flex: 1;
+}
+
 .dish {
   display: flex;
   align-items: center;
@@ -253,9 +257,9 @@
   font-size: var(--text-small);
 }
 
+/* Its own row for the buttons, so the time never gets squeezed on a narrow phone. */
 .timer {
-  display: flex;
-  align-items: center;
+  display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-card);
@@ -263,8 +267,20 @@
   box-shadow: var(--shadow-card);
 }
 
-.timer > span:nth-child(2) {
+.timerText {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.timerActions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.timerActions > button {
   flex: 1;
+  min-height: var(--touch);
 }
 
 /* Times are always Jakarta. */
@@ -282,15 +298,176 @@
   gap: var(--space-2);
 }
 
-/* "Get out what you need": one ingredient per line. */
+/* "Get everything out": one ingredient per line, ticked as it reaches the counter. */
 .gather {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 1.0625rem;
 }
 
-.gather li {
+.gather li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.gather button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch);
   padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.gather button[aria-checked="true"] {
+  color: var(--color-muted);
+}
+
+.box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-on-action);
+}
+
+.gather button[aria-checked="true"] .box {
+  background: var(--color-success);
+  box-shadow: none;
+}
+
+.gatherText {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.amount {
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What this step uses, in this cook's amounts. */
+.uses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) 0;
+  border-block: 1px solid var(--color-border);
+}
+
+.uses dt {
+  font-size: var(--text-label);
+  color: var(--color-muted);
+}
+
+.uses dd {
+  font-weight: 600;
+}
+
+.uses dd span {
+  font-weight: 400;
+  font-size: var(--text-small);
+}
+
+/* The step can't start yet: something it needs is still on. */
+.hold {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-input);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-ink);
+  font-size: var(--text-small);
+}
+
+.stepCount {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-action);
+}
+
+.which {
+  text-align: center;
+}
+
+.spacer {
+  width: var(--touch);
+}
+
+.on {
+  background: var(--color-action-soft);
+  color: var(--color-action);
+}
+
+.total {
+  display: grid;
+  gap: 2px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-small);
+}
+
+.total b {
+  font-size: var(--text-h3);
+}
+
+.burners {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Every step, to jump ahead or back. */
+.all {
+  list-style: none;
+}
+
+.all li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.all button {
+  display: flex;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-3) 0;
+  text-align: left;
+}
+
+.all button[aria-current] {
+  color: var(--color-action);
+  font-weight: 600;
+}
+
+.allNumber {
+  flex: none;
+  width: 1.6em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.allText {
+  display: grid;
+  gap: 2px;
+}
+
+.allText > span:first-child {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

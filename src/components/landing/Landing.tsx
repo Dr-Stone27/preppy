@@ -201,7 +201,7 @@ export function Landing() {
           </ul>
         </Feature>
 
-        <Feature n={3} title="Cook day, sorted" body="With a free account, Preppy puts all your dishes in one order. Then it shows what goes in the fridge, and what to freeze for later in the week.">
+        <Feature n={3} title="Cook day, sorted" body="Preppy puts all your dishes in one order, with timers and the amounts for each step. Then it shows what goes in the fridge, and what to freeze for later in the week.">
           <ol className={styles.steps}>
             {STEPS.map((s, i) => (
               <li key={s.title} style={{ "--t": i } as React.CSSProperties}>

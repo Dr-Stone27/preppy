@@ -20,6 +20,7 @@ import { dayName } from "@/domain/plan/dates";
 import type { Prefs, Round } from "@/domain/plan/types";
 import { dayMacros, fillCells, forPeople, mealsAndPortions, recipesFor, roundLabel, roundRange, SLOTS } from "@/domain/plan/week";
 import { sharedBases } from "@/domain/plan/cook";
+import { suggestCook, whyThese } from "@/domain/plan/suggest";
 import { libraryRecipes, recipeById, recipeHref } from "@/domain/recipes/library";
 import { ruleWarnings } from "@/domain/recipes/rules";
 import type { Recipe } from "@/domain/recipes/types";
@@ -42,23 +43,34 @@ export function RoundBuilder({ weekKey, weekStart, round: R, prefs, onClose }: P
   if (shown.step !== step) setShown({ step, dir: stepOrder(step) > stepOrder(shown.step) ? "next" : "prev" });
   const setStep = (n: Step) => {
     if (n === "done") return setDone(true);
-    router.push(`/plan?build=${R.id}&step=${n}`, { scroll: false });
+    const q = new URLSearchParams({ build: R.id, step: String(n) });
+    if (params.get("week")) q.set("week", params.get("week")!);
+    if (auto && n !== 1) q.set("auto", "1");
+    router.push(`/plan?${q}`, { scroll: false });
   };
+  const data = useData();
+  // "Plan it for me": the dishes are picked for them, and each can be swapped on the last step.
+  const auto = params.get("auto") === "1";
+  // Changes with the week, so the same library doesn't offer the same dishes every time.
+  const [seed, setSeed] = useState(() => Number(weekKey.replace(/\D/g, "")) + R.cook);
+  const [turnedDown, setTurnedDown] = useState<string[]>([]);
+  const suggest = (over: Partial<Parameters<typeof suggestCook>[0]> = {}, at = seed) =>
+    data ? suggestCook({ weeks: data.weeks, weekKey, round: R, prefs, pantry: data.pantry, seed: at, shown: turnedDown, ...over }) : null;
   // Picks survive a reload until the cook is saved.
   const draftKey = `preppy:pick:${weekKey}:${R.id}`;
   const [draft] = useState(() => readDraft(draftKey));
   const [arriving] = useState(() => recipeById(params.get("add") ?? ""));
   const withArriving = (list: string[], kind: "main" | "sweet") =>
     arriving && arriving.kind === kind && !list.includes(arriving.id) ? [...list, arriving.id] : list;
-  const [mains, setMains] = useState<string[]>(() => withArriving(draft?.mains ?? R.mains, "main"));
-  const [sweets, setSweets] = useState<string[]>(() => withArriving(draft?.sweets ?? R.sweets, "sweet"));
+  const [first] = useState(() => (auto && !draft?.mains.length && !R.mains.length ? suggest() : null));
+  const [mains, setMains] = useState<string[]>(() => first?.mains ?? withArriving(draft?.mains ?? R.mains, "main"));
+  const [sweets, setSweets] = useState<string[]>(() => first?.sweets ?? withArriving(draft?.sweets ?? R.sweets, "sweet"));
   useEffect(() => writeDraft(draftKey, { mains, sweets }), [draftKey, mains, sweets]);
   // A search belongs to the step it was typed on, so "stew" on mains doesn't empty the breakfast list (and Back clears it too).
   const [search, setSearch] = useState<{ step: Step; text: string }>({ step: 1, text: "" });
   const query = search.step === step ? search.text : "";
   const setQuery = (text: string) => setSearch({ step, text });
   const [cuisine, setCuisine] = useState<CuisineFamily | "all">("all");
-  const data = useData();
   const leftovers = useMemo(() => (data ? lastCookFresh(data.weeks, weekKey, R) : null), [data, weekKey, R]);
 
   useEffect(() => {
@@ -86,13 +98,40 @@ export function RoundBuilder({ weekKey, weekStart, round: R, prefs, onClose }: P
       round.mains = mains;
       round.sweets = sweets;
       round.confirmed = true;
-      for (const d of round.days) for (const s of SLOTS) delete w.cells[`${d}|${s.id}`];
+      for (const d of round.days) for (const s of SLOTS) {
+        delete w.cells[`${d}|${s.id}`];
+        delete w.eaten?.[`${d}|${s.id}`];
+      }
       Object.assign(w.cells, cells);
       return w;
     });
-    track("round_planned", { mains: mains.length, sweets: sweets.length });
+    track("round_planned", { mains: mains.length, sweets: sweets.length, suggested: auto });
     writeDraft(draftKey, null);
     setStep("done");
+  };
+
+  /** A whole new set of dishes, or one dish changed for another. */
+  const offerAgain = (swap?: string) => {
+    const now = [...mains, ...sweets];
+    const shown = [...new Set([...turnedDown, ...(swap ? [swap] : now)])];
+    const s = suggest(swap ? { shown, keep: now.filter((x) => x !== swap), mains: mains.length, sweets: sweets.length } : { shown }, seed + 1);
+    if (!s) return;
+    // A swapped dish takes the old one's place in the list, so the rest don't jump.
+    const inPlace = (was: string[], next: string[]) => {
+      const fresh = next.filter((x) => !was.includes(x));
+      return swap && was.includes(swap) ? was.flatMap((x) => (x === swap ? fresh : [x])) : next;
+    };
+    setSeed(seed + 1);
+    setTurnedDown(shown);
+    setMains(inPlace(mains, s.mains));
+    setSweets(inPlace(sweets, s.sweets));
+  };
+  const planForMe = () => {
+    const s = suggest();
+    if (!s) return;
+    setMains(s.mains);
+    setSweets(s.sweets);
+    router.push(`/plan?build=${R.id}&step=3&auto=1${params.get("week") ? `&week=${params.get("week")}` : ""}`, { scroll: false });
   };
 
   const back = step === 2 || step === 3;
@@ -119,6 +158,19 @@ export function RoundBuilder({ weekKey, weekStart, round: R, prefs, onClose }: P
               : "Quick to make fresh each day. Skip this if you eat breakfast out."}
           </p>
         </div>
+
+        {step === 1 && !mains.length && !query && (
+          <div className={styles.forMe}>
+            <span>
+              <b>Can’t decide?</b>
+              <span className="t-small t-muted">Get a full cook picked for you, then swap anything you don’t fancy.</span>
+            </span>
+            <Button variant="secondary" onClick={planForMe}>
+              <Icon name="shuffle" size={20} />
+              Plan it for me
+            </Button>
+          </div>
+        )}
 
         {step === 1 && mains.length > 0 && (
           <div className={styles.ok} role="status">
@@ -209,12 +261,13 @@ export function RoundBuilder({ weekKey, weekStart, round: R, prefs, onClose }: P
     const partial = enough && unknown > 0;
     const dishes = recipesFor([...mains, ...sweets]);
     const meals = (id: string) => Object.values(cells).filter((c) => c.r === id).length;
+    const why = data ? whyThese({ weeks: data.weeks, weekKey, round: R, prefs, pantry: data.pantry }, mains) : [];
     const sideNames = [...new Set(Object.values(cells).flatMap((c) => (c.base ? [c.base.toLowerCase()] : [])))];
 
     body = (
       <>
         <div className={styles.intro}>
-          <h1 className="t-h1">Check your cook</h1>
+          <h1 className="t-h1">{auto ? "How about these?" : "Check your cook"}</h1>
           <p className="t-muted">{roundRange(weekStart, R)}</p>
         </div>
         <section className={styles.hero} aria-label="This cook">
@@ -240,6 +293,16 @@ export function RoundBuilder({ weekKey, weekStart, round: R, prefs, onClose }: P
             </div>
           </dl>
           {partial && <p className="t-label t-muted">* Some dishes have no nutrition info, so the real numbers are higher.</p>}
+          {why.length > 0 && (
+            <ul className={styles.why}>
+              {why.map((w) => (
+                <li key={w}>
+                  <Icon name="check" size={16} strokeWidth={2.4} />
+                  {w}
+                </li>
+              ))}
+            </ul>
+          )}
           {kcal == null && <p className="t-label t-muted">{known ? "Too few of these dishes have nutrition info to add up a day." : "None of these dishes have nutrition info."}</p>}
         </section>
         <ul className={styles.review}>
@@ -252,6 +315,18 @@ export function RoundBuilder({ weekKey, weekStart, round: R, prefs, onClose }: P
                   {r.kind === "sweet" ? "Made fresh" : `Cooked ${dayName(weekStart, R.cook, true)}`} · {mealsAndPortions(meals(r.id))}
                 </span>
               </span>
+              {auto && (
+                <span className={styles.rowActions}>
+                  <button type="button" onClick={() => offerAgain(r.id)} aria-label={`Swap ${r.title}`}>
+                    Swap
+                  </button>
+                  {r.kind === "sweet" && (
+                    <button type="button" onClick={() => setSweets(sweets.filter((x) => x !== r.id))} aria-label={`Leave out ${r.title}`}>
+                      <Icon name="close" size={18} />
+                    </button>
+                  )}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -260,9 +335,22 @@ export function RoundBuilder({ weekKey, weekStart, round: R, prefs, onClose }: P
       </>
     );
     foot = (
-      <Button block onClick={confirm}>
-        Save this cook
-      </Button>
+      <>
+        <Button block disabled={!mains.length} onClick={confirm}>
+          Save this cook
+        </Button>
+        {auto && (
+          <div className={styles.footPair}>
+            <Button variant="secondary" onClick={() => offerAgain()}>
+              <Icon name="shuffle" size={20} />
+              Other dishes
+            </Button>
+            <Button variant="secondary" onClick={() => setStep(1)}>
+              Pick myself
+            </Button>
+          </div>
+        )}
+      </>
     );
   }
 

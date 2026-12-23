@@ -43,6 +43,8 @@
 
 .scroll {
   flex: 1;
+  /* Steps slide in from the side; without this a phone could be dragged sideways while they do. */
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -280,6 +282,66 @@
   font-size: var(--text-body);
   letter-spacing: -0.02em;
   line-height: 1.25;
+}
+
+.review li > .rowActions {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-left: auto;
+}
+
+.rowActions button {
+  display: grid;
+  place-items: center end;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-action);
+}
+
+/* Why these dishes go together: inside the hero, so plain lines rather than another box. */
+.why {
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+}
+
+.why li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.why svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-success);
+}
+
+/* On an empty first step: one tap to have the cook picked. */
+.forMe {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-hero);
+}
+
+.forMe > span {
+  display: grid;
+  gap: 2px;
+}
+
+.footPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.footPair > button {
+  padding: 0 var(--space-3);
 }
 
 .done {

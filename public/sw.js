@@ -18,9 +18,12 @@ const isFile = (path) => path.startsWith("/_next/static/") || path.startsWith("/
 const filesIn = (html) => [...new Set(html.match(/\/_next\/static\/[^"'\\\s)?]+\.(?:js|css|woff2)/g) || [])];
 const good = (res) => res && res.ok && !res.redirected && res.type === "basic";
 
-/** Keeps a page and every file it needs. Files first, so a kept page always opens. */
+/**
+ * Keeps a page and every file it needs. Files first, so a kept page always opens.
+ * Cookies go along because Vercel previews turn away anyone not signed in; the pages are the same for everyone.
+ */
 async function keepPage(path) {
-  const res = await fetch(path, { cache: "no-cache", credentials: "omit" });
+  const res = await fetch(path, { cache: "no-cache", credentials: "same-origin" });
   if (!good(res)) return;
   const files = await caches.open(FILES);
   const need = filesIn(await res.clone().text());
